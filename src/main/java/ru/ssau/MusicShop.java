@@ -4,8 +4,8 @@ import java.sql.*;
 
 public class MusicShop {
 
-    private static final String URL      = "jdbc:postgresql://localhost:5432/music_shop";
-    private static final String USER     = "postgres";
+    private static final String URL = "jdbc:postgresql://localhost:5432/music_shop";
+    private static final String USER = "postgres";
     private static final String PASSWORD = "postgres";
 
     public static Connection connect() throws SQLException {
@@ -14,19 +14,19 @@ public class MusicShop {
 
     public static void printShortestTracks(Connection conn) throws SQLException {
         String sql = """
-            SELECT a.title    AS album_title,
-                   t.title    AS track_title,
-                   t.duration AS duration
-            FROM   album a
-            JOIN   track t  ON t.album_id = a.id
-                           AND t.duration >= 5
-            LEFT JOIN track t2 ON t2.album_id = t.album_id
-                               AND t2.duration >= 5
-                               AND t2.duration < t.duration
-            GROUP BY a.id, a.title, t.id, t.title, t.duration
-            HAVING COUNT(t2.id) = 0
-            ORDER BY a.title
-            """;
+                SELECT a.title    AS album_title,
+                       t.title    AS track_title,
+                       t.duration AS duration
+                FROM   album a
+                JOIN   track t  ON t.album_id = a.id
+                               AND t.duration >= 5
+                LEFT JOIN track t2 ON t2.album_id = t.album_id
+                                   AND t2.duration >= 5
+                                   AND t2.duration < t.duration
+                GROUP BY a.id, a.title, t.id, t.title, t.duration
+                HAVING COUNT(t2.id) = 0
+                ORDER BY a.title
+                """;
 
         try (Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
@@ -63,7 +63,7 @@ public class MusicShop {
             ps.setLong(2, id);
             int rows = ps.executeUpdate();
             if (rows > 0) System.out.println("Обновлено строк: " + rows + "\n");
-            else          System.out.println("Исполнитель с id = " + id + " не найден\n");
+            else System.out.println("Исполнитель с id = " + id + " не найден\n");
         }
     }
 
@@ -73,7 +73,7 @@ public class MusicShop {
             ps.setLong(1, id);
             int rows = ps.executeUpdate();
             if (rows > 0) System.out.println("Удалено строк: " + rows + "\n");
-            else          System.out.println("Исполнитель с id = " + id + " не найден\n");
+            else System.out.println("Исполнитель с id = " + id + " не найден\n");
         }
     }
 
