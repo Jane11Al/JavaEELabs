@@ -1,5 +1,5 @@
-TRUNCATE TABLE track, album, artist RESTART IDENTITY CASCADE;
+truncate table track, album, artist restart identity cascade;
 
-ALTER SEQUENCE seq_artist RESTART WITH 1;
-ALTER SEQUENCE seq_album  RESTART WITH 1;
-ALTER SEQUENCE seq_track  RESTART WITH 1;
+alter sequence seq_artist restart with 1;
+alter sequence seq_album  restart with 1;
+alter sequence seq_track  restart with 1;

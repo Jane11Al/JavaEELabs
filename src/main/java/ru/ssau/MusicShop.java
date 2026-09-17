@@ -16,18 +16,18 @@ class MusicShop {
 
     static void printShortestTracks(Connection conn) throws SQLException {
         String sql = """
-                SELECT a.title    AS album_title,
-                       t.title    AS track_title,
-                       t.duration AS duration
-                FROM   album a
-                JOIN   track t  ON t.album_id = a.id
-                               AND t.duration >= 5
-                LEFT JOIN track t2 ON t2.album_id = t.album_id
-                                   AND t2.duration >= 5
-                                   AND t2.duration < t.duration
-                GROUP BY a.id, a.title, t.id, t.title, t.duration
-                HAVING COUNT(t2.id) = 0
-                ORDER BY a.title
+                select a.title    as album_title,
+                       t.title    as track_title,
+                       t.duration as duration
+                from   album a
+                join   track t  on t.album_id = a.id
+                               and t.duration >= 5
+                left join track t2 on t2.album_id = t.album_id
+                                   and t2.duration >= 5
+                                   and t2.duration < t.duration
+                group by a.id, a.title, t.id, t.title, t.duration
+                having count(t2.id) = 0
+                order by a.title
                 """;
         try (Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
@@ -43,7 +43,7 @@ class MusicShop {
     }
 
     static void insertArtist(Connection conn, String name) throws SQLException {
-        String sql = "INSERT INTO artist (name) VALUES (?) RETURNING id";
+        String sql = "insert into artist (name) values (?) returning id";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, name);
             try (ResultSet rs = ps.executeQuery()) {
@@ -54,7 +54,7 @@ class MusicShop {
     }
 
     static void updateArtist(Connection conn, long id, String newName) throws SQLException {
-        String sql = "UPDATE artist SET name = ? WHERE id = ?";
+        String sql = "update artist set name = ? where id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, newName);
             ps.setLong(2, id);
@@ -68,8 +68,8 @@ class MusicShop {
 
     private static void resetSequence(Connection conn) throws SQLException {
         String sql = """
-        SELECT setval('seq_artist', COALESCE(MAX(id), 0) + 1, false)
-        FROM   artist
+        select setval('seq_artist', coalesce(max(id), 0) + 1, false)
+        from   artist
         """;
         try (Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
@@ -78,13 +78,13 @@ class MusicShop {
     }
 
     static void deleteArtist(Connection conn, long id) throws SQLException {
-        String sql = "DELETE FROM artist WHERE id = ?";
+        String sql = "delete from artist where id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, id);
             int rows = ps.executeUpdate();
             if (rows > 0) {
                 resetSequence(conn);
-                System.out.println("Исполнитель удалён -" + id + "\n");
+                System.out.println("Исполнитель удалён - " + id + "\n");
             } else {
                 System.out.println("Исполнитель " + id + " не найден! \n");
             }
@@ -93,7 +93,7 @@ class MusicShop {
 
     static void printArtists(Connection conn) throws SQLException {
         try (Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery("SELECT id, name FROM artist ORDER BY id")) {
+             ResultSet rs = st.executeQuery("select id, name from artist order by id")) {
 
             System.out.println();
             System.out.println("Список исполнителей:");
