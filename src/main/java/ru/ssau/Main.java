@@ -9,41 +9,37 @@ public class Main {
     public static void main(String[] args) {
 
         try (Scanner scanner = new Scanner(System.in); Connection conn = MusicShop.connect()) {
-            System.out.println("=== Музыкальный магазин ===");
-            System.out.println("Здравствуйте! Выберите действие.\n");
+            System.out.println("Лабораторная работа №6.");
 
             boolean running = true;
             while (running) {
                 printMenu();
-
                 Integer choice = readChoice(scanner);
                 if (choice == null) {
                     continue;
                 }
-
                 running = handleChoice(choice, conn, scanner);
             }
-
         } catch (SQLException e) {
             System.out.println("Не удалось подключиться к БД: " + e.getMessage());
         }
     }
 
     private static void printMenu() {
-        System.out.println("1 - Самая короткая композиция по альбомам");
-        System.out.println("2 - Добавить исполнителя");
-        System.out.println("3 - Редактировать исполнителя");
-        System.out.println("4 - Удалить исполнителя");
-        System.out.println("5 - Показать исполнителей");
-        System.out.println("0 - Выход");
+        System.out.println("1 - Самая короткая композиция по альбомам (Задание 3);");
+        System.out.println("2 - Показать исполнителей;");
+        System.out.println("3 - Добавить исполнителя;");
+        System.out.println("4 - Редактировать исполнителя;");
+        System.out.println("5 - Удалить исполнителя;");
+        System.out.println("0 - Выход.");
     }
 
     private static Integer readChoice(Scanner scanner) {
-        System.out.print("Выберите команду: ");
+        System.out.print("Выберите команду (введите цифру): ");
         try {
             return Integer.parseInt(scanner.nextLine().trim());
         } catch (NumberFormatException e) {
-            System.out.println("Введите число - пункт меню.\n");
+            System.out.println("Введите число - пункт меню. \n");
             return null;
         }
     }
@@ -52,16 +48,17 @@ public class Main {
         try {
             switch (choice) {
                 case 1 -> MusicShop.printShortestTracks(conn);
-                case 2 -> {
+                case 2 -> MusicShop.printArtists(conn);
+                case 3 -> {
                     System.out.print("Имя исполнителя: ");
                     String name = scanner.nextLine().trim();
                     if (name.isEmpty()) {
-                        System.out.println("Имя не может быть пустым!\n");
+                        System.out.println("Имя не может быть пустым! \n");
                     } else {
                         MusicShop.insertArtist(conn, name);
                     }
                 }
-                case 3 -> {
+                case 4 -> {
                     MusicShop.printArtists(conn);
                     System.out.print("ID исполнителя: ");
                     long id = Long.parseLong(scanner.nextLine().trim());
@@ -69,13 +66,12 @@ public class Main {
                     String newName = scanner.nextLine().trim();
                     MusicShop.updateArtist(conn, id, newName);
                 }
-                case 4 -> {
+                case 5 -> {
                     MusicShop.printArtists(conn);
                     System.out.print("ID исполнителя: ");
                     long id = Long.parseLong(scanner.nextLine().trim());
                     MusicShop.deleteArtist(conn, id);
                 }
-                case 5 -> MusicShop.printArtists(conn);
                 case 0 -> {
                     System.out.println("До свидания!");
                     return false;

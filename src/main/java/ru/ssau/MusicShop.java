@@ -2,17 +2,19 @@ package ru.ssau;
 
 import java.sql.*;
 
-public class MusicShop {
+class MusicShop {
+    private MusicShop() {
+    }
 
     private static final String URL = "jdbc:postgresql://localhost:5432/music_shop";
     private static final String USER = "postgres";
     private static final String PASSWORD = "postgres";
 
-    public static Connection connect() throws SQLException {
+    static Connection connect() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
-    public static void printShortestTracks(Connection conn) throws SQLException {
+    static void printShortestTracks(Connection conn) throws SQLException {
         String sql = """
                 SELECT a.title    AS album_title,
                        t.title    AS track_title,
@@ -27,66 +29,77 @@ public class MusicShop {
                 HAVING COUNT(t2.id) = 0
                 ORDER BY a.title
                 """;
-
         try (Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
-
-            System.out.println("\n--- Самая короткая композиция каждого альбома ---");
-            System.out.printf("%-30s | %-30s | %s%n", "АЛЬБОМ", "КОМПОЗИЦИЯ", "СЕК");
-            System.out.println("-".repeat(80));
-
-            while (rs.next()) {
-                System.out.printf("%-30s | %-30s | %d%n",
-                        rs.getString("album_title"),
-                        rs.getString("track_title"),
-                        rs.getInt("duration"));
-            }
-            System.out.println();
+             System.out.println();
+             System.out.println("Самая короткая композиция каждого альбома:");
+             while (rs.next()) {
+                System.out.println("  «" + rs.getString("track_title") + "» — "
+                        + rs.getInt("duration") + " сек, " + "альбом «"
+                        + rs.getString("album_title") + "»");
+             }
+             System.out.println();
         }
     }
 
-    public static void insertArtist(Connection conn, String name) throws SQLException {
+    static void insertArtist(Connection conn, String name) throws SQLException {
         String sql = "INSERT INTO artist (name) VALUES (?) RETURNING id";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, name);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
-                System.out.println("Добавлен исполнитель, id = " + rs.getLong(1) + "\n");
+                System.out.println("Добавлен исполнитель " + rs.getLong(1) + "\n");
             }
         }
     }
 
-    public static void updateArtist(Connection conn, long id, String newName) throws SQLException {
+    static void updateArtist(Connection conn, long id, String newName) throws SQLException {
         String sql = "UPDATE artist SET name = ? WHERE id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, newName);
             ps.setLong(2, id);
-            int rows = ps.executeUpdate();
-            if (rows > 0) System.out.println("Обновлено строк: " + rows + "\n");
-            else System.out.println("Исполнитель с id = " + id + " не найден\n");
+            if (ps.executeUpdate() > 0) {
+                System.out.println("Имя обновлено! \n");
+            } else {
+                System.out.println("Исполнитель " + id + " не найден! \n");
+            }
         }
     }
 
-    public static void deleteArtist(Connection conn, long id) throws SQLException {
+    private static void resetSequence(Connection conn) throws SQLException {
+        String sql = """
+        SELECT setval('seq_artist', COALESCE(MAX(id), 0) + 1, false)
+        FROM   artist
+        """;
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            rs.next();
+        }
+    }
+
+    static void deleteArtist(Connection conn, long id) throws SQLException {
         String sql = "DELETE FROM artist WHERE id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, id);
             int rows = ps.executeUpdate();
-            if (rows > 0) System.out.println("Удалено строк: " + rows + "\n");
-            else System.out.println("Исполнитель с id = " + id + " не найден\n");
+            if (rows > 0) {
+                resetSequence(conn);
+                System.out.println("Исполнитель удалён -" + id + "\n");
+            } else {
+                System.out.println("Исполнитель " + id + " не найден! \n");
+            }
         }
     }
 
-    public static void printArtists(Connection conn) throws SQLException {
+    static void printArtists(Connection conn) throws SQLException {
         try (Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery("SELECT id, name FROM artist ORDER BY id")) {
 
-            System.out.println("\nСписок исполнителей:");
-            System.out.printf("%-5s | %s%n", "ID", "ИМЯ");
-            System.out.println("-".repeat(40));
+            System.out.println();
+            System.out.println("Список исполнителей:");
             while (rs.next()) {
-                System.out.printf("%-5d | %s%n",
-                        rs.getLong("id"), rs.getString("name"));
+                long id = rs.getLong("id");
+                System.out.println("  " + id + ". " + rs.getString("name"));
             }
             System.out.println();
         }
